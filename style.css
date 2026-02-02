@@ -1,0 +1,80 @@
+﻿:root {
+    /* LIGHT MODE */
+    --bg-body: #f0f2f5;
+    --bg-card: #ffffff;
+    --text-main: #1c1e21;
+    --text-sub: #606770;
+    --input-bg: #ffffff;
+    --input-border: #dddfe2;
+    --primary: #2c3e50;
+    --btn-disabled: #e4e6eb;
+    --btn-text-disabled: #bcc0c4;
+    --accent: #2e89ff;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        /* DARK MODE */
+        --bg-body: #18191a;
+        --bg-card: #242526;
+        --text-main: #e4e6eb;
+        --text-sub: #b0b3b8;
+        --input-bg: #3a3b3c;
+        --input-border: #3e4042;
+        --primary: #2e89ff;
+        --btn-disabled: #4e4f50;
+        --btn-text-disabled: #777;
+    }
+}
+
+body { 
+    font-family: -apple-system, system-ui, sans-serif; 
+    background-color: var(--bg-body); color: var(--text-main);
+    margin: 0; padding: 15px; transition: all 0.3s ease;
+}
+
+.container { max-width: 500px; margin: auto; padding-bottom: 30px; }
+
+.sidebar {
+    height: 100%; width: 0; position: fixed; z-index: 1000;
+    top: 0; left: 0; background-color: var(--bg-card);
+    overflow-x: hidden; transition: 0.4s; padding-top: 60px;
+    border-right: 1px solid var(--input-border);
+}
+
+.sidebar a {
+    padding: 12px 20px; text-decoration: none; font-size: 16px;
+    color: var(--text-main); display: block; border-bottom: 1px solid var(--input-border);
+}
+
+.card { 
+    background: var(--bg-card); padding: 20px; border-radius: 12px; 
+    box-shadow: 0 2px 12px rgba(0,0,0,0.1); margin-bottom: 15px; 
+}
+
+input, textarea { 
+    width: 100%; padding: 12px; margin: 10px 0; 
+    border: 1px solid var(--input-border); border-radius: 8px; 
+    background: var(--input-bg); color: var(--text-main);
+    box-sizing: border-box; font-size: 16px; outline: none;
+}
+
+.btn-primary { 
+    background: var(--btn-disabled); color: var(--btn-text-disabled); 
+    width: 100%; border: none; padding: 14px; border-radius: 8px; 
+    font-weight: bold; font-size: 16px; transition: 0.2s;
+}
+
+.btn-active { background: var(--accent) !important; color: white !important; }
+
+.child-item { 
+    background: var(--bg-card); padding: 16px; border-radius: 10px; 
+    text-decoration: none; color: var(--text-main); display: flex; 
+    justify-content: space-between; align-items: center;
+    border-left: 6px solid var(--accent); margin-bottom: 10px;
+}
+
+.count-badge {
+    background: #fa3e3e; color: white; font-size: 11px;
+    padding: 2px 8px; border-radius: 10px; margin-left: 10px;
+}

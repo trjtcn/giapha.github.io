@@ -1,0 +1,16 @@
+﻿{
+  "name": "Gia Phả Mobile",
+  "short_name": "GiaPhả",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#18191a",
+  "theme_color": "#2c3e50",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2343/2343183.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Gia Phả Mobile</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2c3e50">
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(err => console.log(err));
+            });
+        }
+    </script>
+</head>
+<body>
+    <div id="mySidebar" class="sidebar">
+        <a href="javascript:void(0)" class="closebtn" onclick="closeNav()" style="font-size:30px; position:absolute; right:20px; top:10px; color:var(--text-main); text-decoration:none;">×</a>
+        <div id="full-menu"></div>
+    </div>
+
+    <div class="container">
+        <div style="display:flex; align-items:center; gap:15px; margin-bottom:15px;">
+            <button onclick="openNav()" style="background:none; border:none; font-size:24px; color:var(--text-main); cursor:pointer;">☰</button>
+            <h2 style="margin:0">Dòng Họ Gốc</h2>
+        </div>
+
+        <div class="card"><p id="m-desc" style="margin:0; color:var(--text-sub)"></p></div>
+
+        <div class="card">
+            <h4 style="margin-top:0">Đẻ thế hệ mới</h4>
+            <input type="text" id="c-t" placeholder="Tên con mới..." oninput="check()">
+            <textarea id="c-d" placeholder="Chú thích..."></textarea>
+            <button id="btn" class="btn-primary" onclick="born()" disabled>XÁC NHẬN ĐẺ</button>
+        </div>
+
+        <h4 style="margin-bottom:10px;">Trực hệ & <span style="color:#fa3e3e">Hậu duệ</span></h4>
+        <div id="list-display"></div>
+    </div>
+
+    <script>
+        const KEY = 'GEN_V4_PWA';
+        let db = JSON.parse(localStorage.getItem(KEY)) || { title: "Dòng Họ Gốc", desc: "Khởi nguồn gia tộc", children: [] };
+
+        function openNav() { document.getElementById("mySidebar").style.width = "280px"; }
+        function closeNav() { document.getElementById("mySidebar").style.width = "0"; }
+
+        function countAll(node) {
+            let t = node.children.length;
+            node.children.forEach(c => t += countAll(c));
+            return t;
+        }
+
+        function check() {
+            const b = document.getElementById('btn'), v = document.getElementById('c-t').value.trim().length > 0;
+            b.disabled = !v; v ? b.classList.add('btn-active') : b.classList.remove('btn-active');
+        }
+
+        function getMenu(nodes, lv = 0) {
+            return nodes.map(n => `<a href="view.html?id=${n.id}" style="padding-left:${20 + lv*20}px">
+                ${lv > 0 ? '└ ' : ''}${n.title} <span class="count-badge">${countAll(n)}</span>
+            </a>${getMenu(n.children, lv + 1)}`).join('');
+        }
+
+        function render() {
+            document.getElementById('m-desc').innerText = db.desc;
+            document.getElementById('list-display').innerHTML = db.children.map(c => `
+                <a href="view.html?id=${c.id}" class="child-item">
+                    <span>${c.title} <span class="count-badge">${countAll(c)}</span></span>
+                    <span>→</span>
+                </a>`).join('');
+            document.getElementById('full-menu').innerHTML = `<a href="index.html" style="font-weight:bold">🏠 TRANG CHỦ</a>` + getMenu(db.children);
+        }
+
+        function born() {
+            db.children.push({ id: Date.now(), title: document.getElementById('c-t').value, desc: document.getElementById('c-d').value, children: [] });
+            localStorage.setItem(KEY, JSON.stringify(db));
+            location.reload();
+        }
+        render();
+    </script>
+</body>
+</html>

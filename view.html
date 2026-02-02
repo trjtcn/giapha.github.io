@@ -1,0 +1,104 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Chi tiết nhánh</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="mySidebar" class="sidebar">
+        <a href="javascript:void(0)" class="closebtn" onclick="closeNav()" style="font-size:30px; position:absolute; right:20px; top:10px; color:var(--text-main); text-decoration:none;">×</a>
+        <div id="full-menu"></div>
+    </div>
+
+    <div class="container">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <button onclick="openNav()" style="background:none; border:none; font-size:24px; color:var(--text-main)">☰</button>
+            <a href="index.html" style="text-decoration:none; font-size:22px;">🏠</a>
+            <button onclick="kill()" style="background:none; border:none; color:#fa3e3e; font-size:20px;">🗑️</button>
+        </div>
+
+        <div class="card">
+            <h2 id="v-t" style="margin:0"></h2>
+            <p id="v-d" style="color:var(--text-sub); margin-top:10px;"></p>
+        </div>
+
+        <div class="card" style="border: 1px solid var(--accent);">
+            <h4 style="margin-top:0">Đẻ nhánh cấp dưới</h4>
+            <input type="text" id="n-t" placeholder="Tên mới..." oninput="check()">
+            <textarea id="n-d" placeholder="Ghi chú..."></textarea>
+            <button id="btn" class="btn-primary" onclick="subBorn()" disabled>XÁC NHẬN ĐẺ</button>
+        </div>
+
+        <h4>Thành viên trực thuộc:</h4>
+        <div id="sub-display"></div>
+    </div>
+
+    <script>
+        const id = new URLSearchParams(window.location.search).get('id');
+        let db = JSON.parse(localStorage.getItem('GEN_V4_PWA'));
+
+        function openNav() { document.getElementById("mySidebar").style.width = "280px"; }
+        function closeNav() { document.getElementById("mySidebar").style.width = "0"; }
+
+        function find(nodes, tId, op) {
+            for (let i = 0; i < nodes.length; i++) {
+                if (nodes[i].id == tId) {
+                    if (op === 'get') return nodes[i];
+                    if (op === 'del') { nodes.splice(i, 1); return true; }
+                }
+                if (nodes[i].children) {
+                    let r = find(nodes[i].children, tId, op);
+                    if (r) return r;
+                }
+            }
+        }
+
+        const me = find(db.children, id, 'get');
+        function countAll(node) {
+            let t = node.children.length;
+            node.children.forEach(c => t += countAll(c));
+            return t;
+        }
+
+        function check() {
+            const b = document.getElementById('btn'), v = document.getElementById('n-t').value.trim().length > 0;
+            b.disabled = !v; v ? b.classList.add('btn-active') : b.classList.remove('btn-active');
+        }
+
+        function getMenu(nodes, lv = 0) {
+            return nodes.map(n => `<a href="view.html?id=${n.id}" style="${n.id == id ? 'background:var(--accent); color:white;' : ''} padding-left:${20 + lv*20}px">
+                ${lv > 0 ? '└ ' : ''}${n.title} <span class="count-badge">${countAll(n)}</span>
+            </a>${getMenu(n.children, lv + 1)}`).join('');
+        }
+
+        function render() {
+            if(!me) return location.href='index.html';
+            document.getElementById('v-t').innerHTML = `${me.title} <span class="count-badge" style="font-size:14px">${countAll(me)}</span>`;
+            document.getElementById('v-d').innerText = me.desc;
+            document.getElementById('sub-display').innerHTML = me.children.map(c => `
+                <a href="view.html?id=${c.id}" class="child-item">
+                    <span>${c.title} <span class="count-badge">${countAll(c)}</span></span>
+                    <span>→</span>
+                </a>`).join('');
+            document.getElementById('full-menu').innerHTML = `<a href="index.html">🏠 TRANG CHỦ</a>` + getMenu(db.children);
+        }
+
+        function subBorn() {
+            me.children.push({ id: Date.now(), title: document.getElementById('n-t').value, desc: document.getElementById('n-d').value, children: [] });
+            localStorage.setItem('GEN_V4_PWA', JSON.stringify(db));
+            location.reload();
+        }
+
+        function kill() {
+            if(confirm("Xóa nhánh này?")) {
+                find(db.children, id, 'del');
+                localStorage.setItem('GEN_V4_PWA', JSON.stringify(db));
+                location.href='index.html';
+            }
+        }
+        render();
+    </script>
+</body>
+</html>
